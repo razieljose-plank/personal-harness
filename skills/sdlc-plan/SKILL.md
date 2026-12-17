@@ -71,6 +71,11 @@ and what depends on what. Written so the engineer can check it against the pictu
 in their head — if anything here surprises them, that is the most important finding
 in the plan.
 
+## New concepts
+Every named thing this change adds that a future reader must learn — a type, a table or
+field, a route, a config key, an enum value, a UI surface — each with one line on why no
+existing concept can carry it. Or: "None".
+
 ## Architecture decisions
 Choices that shape the system beyond this ticket. Proposed here, never decided here.
 
@@ -106,6 +111,19 @@ Named explicitly, so review does not flag it and the PR does not sprawl.
 ## Open questions
 Only genuine blockers. Empty is the healthy case.
 ```
+
+### Question every new concept before listing it
+
+A concept is cheapest to cut while it is still a line in a plan. For each entry in New
+concepts, ask: could it be derived at use from something that already exists? Does an
+existing concept already mean this under another name? Does it have a real consumer
+today, or only a future one? Is it in the right layer — persisted when only the UI needs
+it, config when a constant would do? Is it bigger than it needs to be — an enum where a
+boolean does, a table where a field does?
+
+When the answer removes the concept, change the approach rather than keeping the entry
+with a caveat. What survives is the list the review phase holds the diff against: a
+concept the diff adds that this section never named is the first thing it questions.
 
 ## 4. Separate the decisions that are not yours to make
 

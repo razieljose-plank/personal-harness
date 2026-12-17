@@ -96,3 +96,7 @@ suite where one exists, the recorded evidence where one cannot — no debugging 
 no commented-out code, and every acceptance criterion in the plan is actually met. If one
 is not, say which and why — a criterion silently dropped is the failure that survives all
 the way to production.
+
+Leave the clarity pass to `sdlc-simplify`, which runs next: finishing here means the change
+works, not that it is as small as it can be. Mixing the two makes a failing test harder to
+trace to either.

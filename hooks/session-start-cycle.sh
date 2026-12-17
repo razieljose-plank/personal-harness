@@ -15,6 +15,7 @@ CYCLE=".harness/current-cycle"
 
 PHASE="plan written"
 [ -f "$CYCLE/notes.md" ]  && PHASE="implementation in progress"
+grep -q '^## Simplify' "$CYCLE/notes.md" 2>/dev/null && PHASE="simplified, ready for review"
 [ -f "$CYCLE/review.md" ] && PHASE="reviewed, ready to ship"
 
 TITLE=$(head -1 "$CYCLE/plan.md" 2>/dev/null | sed 's/^# *//')
