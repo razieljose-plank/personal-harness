@@ -1,11 +1,11 @@
 ---
 name: sdlc
-description: Run the full SDLC cycle on a ticket — plan, implement, adversarial review, ship, distill — carrying state between phases so nothing is re-derived. Use this whenever the user points at a Linear issue or a piece of work and wants it taken from ticket to merged PR ("pick up ENG-142", "let's do this ticket", "run the cycle on this", "take this from issue to PR"). Also use it when the user asks to resume work already in flight, since it knows how to read the cycle state on disk and continue from the right phase.
+description: Run the full SDLC cycle on a ticket — plan, implement, adversarial review, ship — carrying state between phases so nothing is re-derived. Use this whenever the user points at a Linear issue or a piece of work and wants it taken from ticket to merged PR ("pick up ENG-142", "let's do this ticket", "run the cycle on this", "take this from issue to PR"). Also use it when the user asks to resume work already in flight, since it knows how to read the cycle state on disk and continue from the right phase.
 ---
 
 # SDLC Cycle
 
-This is the spine of the harness. Five phases, run in order, with state on disk between
+This is the spine of the harness. Four phases, run in order, with state on disk between
 them so each phase starts from what the previous one actually did rather than from a
 summary of it.
 
@@ -20,27 +20,26 @@ All state lives in `.harness/current-cycle/` in the target repo:
 
 | File | Written by | Read by |
 |---|---|---|
-| `plan.md` | plan | implement, ship, distill |
-| `notes.md` | implement | review, ship, distill |
-| `review.md` | review | ship, distill |
+| `plan.md` | plan | implement, review, ship |
+| `notes.md` | implement | review, ship |
+| `review.md` | review | ship |
 
-`.harness/` is gitignored. When a cycle finishes, `distill` archives the directory to
+`.harness/` is gitignored. When a cycle finishes, `ship` archives the directory to
 `.harness/cycles/<YYYY-MM-DD>-<slug>/` and clears `current-cycle`.
 
 ## Phases
 
 Run them with the dedicated skills — each one is loaded only when its phase starts, which
-keeps the other four phases out of context:
+keeps the other three phases out of context:
 
 1. **`sdlc-plan`** — Linear issue → `plan.md`
 2. **`sdlc-implement`** — `plan.md` → working code + `notes.md`
 3. **`sdlc-review`** — diff → parallel adversarial subagents → `review.md`
 4. **`sdlc-ship`** — conventional commit + PR body from plan and diff
-5. **`sdlc-distill`** — what was learned → `CLAUDE.md`, skills, memory
 
 ## Gates between phases
 
-The value of a harness is not that it runs five steps. It's that it refuses to run step
+The value of a harness is not that it runs four steps. It's that it refuses to run step
 N+1 when step N did not actually land. Check these before advancing:
 
 - **plan → implement**: the user has approved the plan — every architecture decision
@@ -54,8 +53,6 @@ N+1 when step N did not actually land. Check these before advancing:
 - **review → ship**: every blocking finding is fixed or explicitly waived by the user,
   and every review angle actually ran — a reviewer that failed is a gap, not a pass.
   Non-blocking findings can ship as follow-ups, but say so in the PR.
-- **ship → distill**: the PR exists. Distilling a cycle that never shipped records
-  lessons from an unfinished experiment.
 
 ## Starting a cycle
 

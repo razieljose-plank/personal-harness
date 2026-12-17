@@ -1,6 +1,6 @@
 # personal-harness
 
-A personal SDLC harness for Claude Code: five skills that take a ticket from Linear to a
+A personal SDLC harness for Claude Code: four skills that take a ticket from Linear to a
 merged PR, five adversarial review subagents, three hooks, and a permission set tuned to
 stop asking about things that are always fine.
 
@@ -18,9 +18,7 @@ This repo is that scaffolding, applied to the whole development cycle instead of
 ## The cycle
 
 ```
-Linear issue ──▶ plan ──▶ implement ──▶ review ──▶ ship ──▶ distill ──┐
-                  ▲                                                     │
-                  └──────────── next cycle starts smarter ◀─────────────┘
+Linear issue ──▶ plan ──▶ implement ──▶ review ──▶ ship
 ```
 
 | Phase | Skill | In | Out |
@@ -29,7 +27,6 @@ Linear issue ──▶ plan ──▶ implement ──▶ review ──▶ ship 
 | Implement | `sdlc-implement` | the plan | code + `notes.md` |
 | Review | `sdlc-review` | the diff | `review.md` |
 | Ship | `sdlc-ship` | plan + diff | conventional commit + PR |
-| Distill | `sdlc-distill` | everything | `CLAUDE.md`, skills, memory |
 
 `sdlc` runs the whole thing and enforces the gates between phases. Each phase also works
 standalone — `/sdlc-review` on any diff is useful on its own.
@@ -166,7 +163,7 @@ rather than inheriting it from this repo.
 ## Layout
 
 ```
-skills/     five SDLC phase skills + the sdlc orchestrator
+skills/     four SDLC phase skills + the sdlc orchestrator
 agents/     four read-only adversarial reviewers
 hooks/      three shell hooks
 settings/   settings.template.json, merged by install.sh
