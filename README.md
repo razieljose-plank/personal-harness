@@ -1,7 +1,7 @@
 # personal-harness
 
-A personal SDLC harness for Claude Code: four skills that take a ticket from Linear to a
-merged PR, five adversarial review subagents, three hooks, and a permission set tuned to
+A personal SDLC harness for Claude Code: five skills that take a ticket from Linear to a
+merged PR, six adversarial review subagents, three hooks, and a permission set tuned to
 stop asking about things that are always fine.
 
 ## Why this exists
@@ -18,13 +18,14 @@ This repo is that scaffolding, applied to the whole development cycle instead of
 ## The cycle
 
 ```
-Linear issue ──▶ plan ──▶ implement ──▶ review ──▶ ship
+Linear issue ──▶ plan ──▶ implement ──▶ simplify ──▶ review ──▶ ship
 ```
 
 | Phase | Skill | In | Out |
 |---|---|---|---|
 | Plan | `sdlc-plan` | Linear issue | `.harness/current-cycle/plan.md` |
 | Implement | `sdlc-implement` | the plan | code + `notes.md` |
+| Simplify | `sdlc-simplify` | the diff | clarity edits + Simplify section in `notes.md` |
 | Review | `sdlc-review` | the diff | `review.md` |
 | Ship | `sdlc-ship` | plan + diff | conventional commit + PR |
 
@@ -54,6 +55,15 @@ flight.
 
 `.harness/` is gitignored. Finished cycles are archived to `.harness/cycles/<date>-<id>/`.
 
+## Simplify before review
+
+Between implementing and reviewing, `sdlc-simplify` runs Claude Code's `/simplify` over
+the diff: a behavior-preserving clarity pass. Each edit is kept only if it makes the code
+clearer without changing what it does — anything that alters behavior, adds an
+abstraction, or is churn gets reverted — and verification runs again afterwards. The
+reviewers then read the shape that will ship, not the first draft, so their findings land
+on code that won't be rewritten underneath them.
+
 ## Adversarial review
 
 Three subagents read the same diff from angles that don't overlap — correctness,
@@ -65,6 +75,17 @@ Codex (`gpt-6.1-sol`) in a read-only sandbox: every other reviewer is Claude, an
 second model family brings different blind spots. It is skipped, visibly, when `codex`
 is not installed. They're read-only by construction, so no reviewer can "fix" the code
 out from under the others.
+
+Alongside them, `review-concepts` audits parsimony rather than correctness: it ledgers the
+concepts the change adds, extends, and removes — types, fields, routes, config keys,
+helpers that duplicate something that exists — and marks each addition KEEP, MERGE,
+DERIVE, or DELETE against the plan. It is advisory and never blocks shipping, but every
+finding gets a disposition, and anything applied is re-reviewed like any other fix. It
+runs again over any fix that adds a concept of its own.
+
+The same question is asked earlier, where it is cheaper: `sdlc-plan` lists every new
+concept the change will add and challenges each one before approval, and the auditor
+looks hardest at concepts the diff added that the plan never named.
 
 A reviewer that fails is retried once. If it fails again, the review names the missing
 angle at the top and shipping waits until it is rerun or waived — "no security findings"
@@ -163,8 +184,8 @@ rather than inheriting it from this repo.
 ## Layout
 
 ```
-skills/     four SDLC phase skills + the sdlc orchestrator
-agents/     four read-only adversarial reviewers
+skills/     five SDLC phase skills + the sdlc orchestrator
+agents/     six read-only reviewers (five adversarial + a concept auditor)
 hooks/      three shell hooks
 settings/   settings.template.json, merged by install.sh
 ```

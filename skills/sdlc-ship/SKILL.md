@@ -17,7 +17,8 @@ rather than what you think you changed. Specifically check for:
   files, `.harness/` (it should be gitignored; if it is not, add it now).
 - Debugging leftovers: stray logs, commented-out code, a skipped test.
 
-If review found blocking issues that are still open, stop. Shipping past an open blocker
+If review found blocking issues that are still open, or code changed after the review and
+was not re-reviewed, stop. Shipping past an open blocker
 is the one thing this phase exists to prevent.
 
 ## 2. Branch
@@ -75,6 +76,7 @@ The problem from the plan, and the ticket link.
 
 ## Approach
 How it was done, and any deviation from the plan with the reason.
+Note that a simplify pass ran and what it changed, from `notes.md`.
 This is the section reviewers actually need.
 
 ## Architecture decisions
@@ -87,6 +89,10 @@ What was added or changed, and how to verify by hand if that applies.
 
 ## Review notes
 Findings that were fixed, and anything deliberately deferred with a reason.
+
+## Concepts
+The concept verdict, the net added/removed, and each finding with its
+disposition — applied, or declined and why.
 
 ## Risk
 Blast radius, rollback story, anything needing attention at deploy.

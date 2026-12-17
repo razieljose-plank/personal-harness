@@ -1,11 +1,11 @@
 ---
 name: sdlc
-description: Run the full SDLC cycle on a ticket — plan, implement, adversarial review, ship — carrying state between phases so nothing is re-derived. Use this whenever the user points at a Linear issue or a piece of work and wants it taken from ticket to merged PR ("pick up ENG-142", "let's do this ticket", "run the cycle on this", "take this from issue to PR"). Also use it when the user asks to resume work already in flight, since it knows how to read the cycle state on disk and continue from the right phase.
+description: Run the full SDLC cycle on a ticket — plan, implement, simplify, adversarial review, ship — carrying state between phases so nothing is re-derived. Use this whenever the user points at a Linear issue or a piece of work and wants it taken from ticket to merged PR ("pick up ENG-142", "let's do this ticket", "run the cycle on this", "take this from issue to PR"). Also use it when the user asks to resume work already in flight, since it knows how to read the cycle state on disk and continue from the right phase.
 ---
 
 # SDLC Cycle
 
-This is the spine of the harness. Four phases, run in order, with state on disk between
+This is the spine of the harness. Five phases, run in order, with state on disk between
 them so each phase starts from what the previous one actually did rather than from a
 summary of it.
 
@@ -21,7 +21,7 @@ All state lives in `.harness/current-cycle/` in the target repo:
 | File | Written by | Read by |
 |---|---|---|
 | `plan.md` | plan | implement, review, ship |
-| `notes.md` | implement | review, ship |
+| `notes.md` | implement, simplify | simplify, review, ship |
 | `review.md` | review | ship |
 
 `.harness/` is gitignored. When a cycle finishes, `ship` archives the directory to
@@ -30,16 +30,17 @@ All state lives in `.harness/current-cycle/` in the target repo:
 ## Phases
 
 Run them with the dedicated skills — each one is loaded only when its phase starts, which
-keeps the other three phases out of context:
+keeps the other four phases out of context:
 
 1. **`sdlc-plan`** — Linear issue → `plan.md`
 2. **`sdlc-implement`** — `plan.md` → working code + `notes.md`
-3. **`sdlc-review`** — diff → parallel adversarial subagents → `review.md`
-4. **`sdlc-ship`** — conventional commit + PR body from plan and diff
+3. **`sdlc-simplify`** — behavior-preserving clarity pass over the diff → Simplify section in `notes.md`
+4. **`sdlc-review`** — diff → parallel adversarial subagents + concept audit → `review.md`
+5. **`sdlc-ship`** — conventional commit + PR body from plan and diff
 
 ## Gates between phases
 
-The value of a harness is not that it runs four steps. It's that it refuses to run step
+The value of a harness is not that it runs five steps. It's that it refuses to run step
 N+1 when step N did not actually land. Check these before advancing:
 
 - **plan → implement**: the user has approved the plan — every architecture decision
@@ -47,12 +48,15 @@ N+1 when step N did not actually land. Check these before advancing:
   can be checked, and no open question would change the approach. This is the gate that
   keeps architecture with the engineer: without it, the agent designs the system and the
   engineer inherits a picture they never drew.
-- **implement → review**: the change is complete and its verification passes — the test
-  suite where there is one, the evidence in `notes.md` where there cannot be. Reviewing a
-  half-finished diff generates findings about code that was about to be written anyway.
+- **implement → simplify**: the change is complete and its verification passes — the test
+  suite where there is one, the evidence in `notes.md` where there cannot be. Simplifying
+  or reviewing a half-finished diff works on code that was about to change anyway.
+- **simplify → review**: `notes.md` has a Simplify section — what was kept, what was
+  reverted, or that nothing was — and verification still passes after the kept edits.
 - **review → ship**: every blocking finding is fixed or explicitly waived by the user,
   and every review angle actually ran — a reviewer that failed is a gap, not a pass.
-  Non-blocking findings can ship as follow-ups, but say so in the PR.
+  Every concept finding has a disposition, and code changed after the review has been
+  re-reviewed. Non-blocking findings can ship as follow-ups, but say so in the PR.
 
 ## Starting a cycle
 
