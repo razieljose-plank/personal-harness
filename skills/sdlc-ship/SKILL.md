@@ -107,3 +107,10 @@ visible to other people, and an unwanted PR is annoying to retract.
 Use `gh pr create` with the body from a file rather than inline, so formatting survives.
 
 After it exists, offer to link the PR back on the Linear issue.
+
+## 6. Archive the cycle
+
+Once the PR exists, move `.harness/current-cycle/` to
+`.harness/cycles/<YYYY-MM-DD>-<issue-id>-<slug>/` so the next cycle starts clean. Keep the
+PR body there too. The archive is worth keeping: when a bug shows up later in this code,
+the plan and review from the cycle that wrote it explain why it looks the way it does.

@@ -70,8 +70,8 @@ Keep `.harness/current-cycle/notes.md` as you go:
 - `legacyAdapter.ts` has the same bug. Out of scope here; worth a follow-up ticket.
 ```
 
-This file is the raw material for two later phases: the PR body explains *why* the diff
-does not match the plan, and `sdlc-distill` mines Surprises for things worth keeping.
+This file is the raw material for the PR body, which explains *why* the diff does not
+match the plan.
 Written after the fact, from memory, it is worth much less — the surprising detail is
 exactly the one you forget once it stops being surprising.
 

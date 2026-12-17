@@ -32,8 +32,7 @@ hook actually fires before trusting it; a misconfigured hook fails silently, whi
 worst possible failure mode for a guard.
 
 Skills are tested by using them on a real ticket. If a phase produced a bad result, fix
-the skill rather than working around it in the session — that feedback loop is the whole
-point of `sdlc-distill`.
+the skill rather than working around it in the session.
 
 ## Conventions
 
